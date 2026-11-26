@@ -10,8 +10,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] =
-    useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
     try {
@@ -71,9 +70,7 @@ export default function LoginPage() {
           type="email"
           autoComplete="off"
           value={email}
-          onChange={(e) =>
-            setEmail(e.target.value)
-          }
+          onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter email"
           className="w-full p-3 rounded-lg bg-slate-800 border border-slate-700 text-white mb-5"
         />
@@ -84,16 +81,10 @@ export default function LoginPage() {
 
         <div className="relative mb-4">
           <input
-            type={
-              showPassword
-                ? "text"
-                : "password"
-            }
+            type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
+            onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter password"
             className="w-full p-3 rounded-lg bg-slate-800 border border-slate-700 text-white"
           />
@@ -101,15 +92,11 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() =>
-              setShowPassword(
-                !showPassword
-              )
+              setShowPassword(!showPassword)
             }
             className="absolute right-3 top-3"
           >
-            {showPassword
-              ? "🙈"
-              : "👁️"}
+            {showPassword ? "🙈" : "👁️"}
           </button>
         </div>
 
@@ -131,7 +118,9 @@ export default function LoginPage() {
 
         <button
           onClick={() =>
-            signIn("google")
+            signIn("google", {
+              callbackUrl: "/dashboard",
+            })
           }
           className="w-full mt-4 bg-white text-black p-3 rounded-lg font-semibold flex items-center justify-center gap-3 hover:bg-slate-100 transition"
         >
@@ -141,7 +130,6 @@ export default function LoginPage() {
             width={20}
             height={20}
           />
-
           Continue with Google
         </button>
 

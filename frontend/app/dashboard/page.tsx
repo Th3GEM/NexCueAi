@@ -2,56 +2,81 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 
 type User = {
-  id: number;
-  fullName: string;
+  id?: number;
+  fullName?: string;
   email: string;
 };
 
 export default function DashboardPage() {
   const router = useRouter();
 
-  const [user, setUser] = useState<User | null>(null);
+  const { data: session, status } =
+    useSession();
+
+  const [user, setUser] =
+    useState<User | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const localToken =
+      localStorage.getItem("token");
 
-    if (!token) {
-      router.push("/login");
+    const localUser =
+      localStorage.getItem("user");
+
+    if (localToken && localUser) {
+      setUser(
+        JSON.parse(localUser)
+      );
+
       return;
     }
 
-    const storedUser =
-      localStorage.getItem("user");
-
-    if (storedUser) {
-      setUser(
-        JSON.parse(storedUser)
-      );
+    if (
+      status === "unauthenticated"
+    ) {
+      router.push("/login");
     }
-  }, [router]);
 
-  const handleLogout = () => {
+    if (
+      status === "authenticated" &&
+      session?.user
+    ) {
+      setUser({
+        email:
+          session.user.email || "",
+        fullName:
+          session.user.name || "",
+      });
+    }
+  }, [router, session, status]);
+
+  const handleLogout = async () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-
     sessionStorage.clear();
 
-    window.location.replace("/login");
+    await signOut({
+      callbackUrl: "/login",
+    });
   };
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
 
       <div className="flex justify-between items-center mb-10">
+
         <div>
           <h1 className="text-4xl font-bold">
             Dashboard
           </h1>
 
           <p className="text-slate-400 mt-2">
-            Welcome back, {user?.fullName || "User"} 👋
+            Welcome back,
+            {" "}
+            {user?.fullName || "User"} 👋
           </p>
 
           <p className="text-slate-500">
@@ -65,6 +90,7 @@ export default function DashboardPage() {
         >
           Logout
         </button>
+
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
