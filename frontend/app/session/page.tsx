@@ -59,6 +59,33 @@ export default function SessionPage() {
       }
     };
 
+  const saveSession =
+    async () => {
+      if (
+        !transcript.trim()
+      )
+        return;
+
+      try {
+        await fetch(
+          "/api/sessions",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+            body: JSON.stringify({
+              transcript,
+              suggestion,
+            }),
+          }
+        );
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
   const startSession = () => {
     const SpeechRecognition =
       window.SpeechRecognition ||
@@ -74,8 +101,12 @@ export default function SessionPage() {
     const recognition =
       new SpeechRecognition();
 
-    recognition.continuous = true;
-    recognition.interimResults = true;
+    recognition.continuous =
+      true;
+
+    recognition.interimResults =
+      true;
+
     recognition.lang = "en-US";
 
     recognition.onresult = (
@@ -95,8 +126,12 @@ export default function SessionPage() {
 
       setTranscript(text);
 
-      if (text.length > 30) {
-        generateSuggestion(text);
+      if (
+        text.length > 30
+      ) {
+        generateSuggestion(
+          text
+        );
       }
     };
 
@@ -108,15 +143,22 @@ export default function SessionPage() {
     setListening(true);
   };
 
-  const stopSession = () => {
-    if (
-      recognitionRef.current
-    ) {
-      recognitionRef.current.stop();
-    }
+  const stopSession =
+    async () => {
+      if (
+        recognitionRef.current
+      ) {
+        recognitionRef.current.stop();
+      }
 
-    setListening(false);
-  };
+      await saveSession();
+
+      setListening(false);
+
+      alert(
+        "Session saved successfully!"
+      );
+    };
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
@@ -135,14 +177,31 @@ export default function SessionPage() {
             </p>
           </div>
 
-          <button
-            onClick={() =>
-              router.push("/dashboard")
-            }
-            className="bg-blue-600 hover:bg-blue-700 px-5 py-3 rounded-lg"
-          >
-            Dashboard
-          </button>
+          <div className="flex gap-3">
+
+            <button
+              onClick={() =>
+                router.push(
+                  "/history"
+                )
+              }
+              className="bg-purple-600 hover:bg-purple-700 px-5 py-3 rounded-lg"
+            >
+              History
+            </button>
+
+            <button
+              onClick={() =>
+                router.push(
+                  "/dashboard"
+                )
+              }
+              className="bg-blue-600 hover:bg-blue-700 px-5 py-3 rounded-lg"
+            >
+              Dashboard
+            </button>
+
+          </div>
 
         </div>
 
@@ -186,16 +245,24 @@ export default function SessionPage() {
         <div className="flex gap-4 mt-8">
 
           <button
-            onClick={startSession}
-            disabled={listening}
+            onClick={
+              startSession
+            }
+            disabled={
+              listening
+            }
             className="bg-green-600 hover:bg-green-700 disabled:bg-slate-700 px-6 py-3 rounded-lg font-semibold"
           >
             🎤 Start Listening
           </button>
 
           <button
-            onClick={stopSession}
-            disabled={!listening}
+            onClick={
+              stopSession
+            }
+            disabled={
+              !listening
+            }
             className="bg-red-600 hover:bg-red-700 disabled:bg-slate-700 px-6 py-3 rounded-lg font-semibold"
           >
             ⏹ Stop Listening
