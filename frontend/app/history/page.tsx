@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Session = {
   id: number;
   transcript: string;
+  summary: string;
   suggestion: string;
+  insights: string;
+  actionItems: string;
   createdAt: string;
 };
 
@@ -33,7 +36,7 @@ export default function HistoryPage() {
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
 
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
 
         <div className="flex justify-between items-center mb-8">
 
@@ -52,36 +55,93 @@ export default function HistoryPage() {
 
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-8">
 
           {sessions.map(
             (session) => (
               <div
                 key={session.id}
-                className="bg-slate-900 rounded-xl p-6"
+                className="bg-slate-900 rounded-2xl p-6"
               >
-
-                <p className="text-sm text-slate-500 mb-4">
+                <p className="text-sm text-slate-500 mb-6">
                   {new Date(
                     session.createdAt
                   ).toLocaleString()}
                 </p>
 
-                <h2 className="text-xl font-bold mb-2">
-                  Transcript
-                </h2>
+                <div className="mb-6">
 
-                <p className="text-slate-300 mb-6">
-                  {session.transcript}
-                </p>
+                  <h2 className="text-xl font-bold mb-2">
+                    Meeting Summary
+                  </h2>
 
-                <h2 className="text-xl font-bold mb-2">
-                  AI Suggestion
-                </h2>
+                  <p className="text-indigo-300">
+                    {
+                      session.summary
+                    }
+                  </p>
 
-                <p className="text-green-300">
-                  {session.suggestion}
-                </p>
+                </div>
+
+                <div className="grid lg:grid-cols-2 gap-6">
+
+                  <div>
+
+                    <h2 className="text-xl font-bold mb-2">
+                      Transcript
+                    </h2>
+
+                    <p className="text-slate-300 whitespace-pre-wrap">
+                      {
+                        session.transcript
+                      }
+                    </p>
+
+                  </div>
+
+                  <div>
+
+                    <h2 className="text-xl font-bold mb-2">
+                      AI Suggestion
+                    </h2>
+
+                    <p className="text-green-300 whitespace-pre-wrap">
+                      {
+                        session.suggestion
+                      }
+                    </p>
+
+                  </div>
+
+                  <div>
+
+                    <h2 className="text-xl font-bold mb-2">
+                      Key Insights
+                    </h2>
+
+                    <p className="text-yellow-300 whitespace-pre-wrap">
+                      {
+                        session.insights
+                      }
+                    </p>
+
+                  </div>
+
+                  <div>
+
+                    <h2 className="text-xl font-bold mb-2">
+                      Action Items
+                    </h2>
+
+                    <p className="text-cyan-300 whitespace-pre-wrap">
+                      {
+                        session.actionItems
+                      }
+                    </p>
+
+                  </div>
+
+                </div>
 
               </div>
             )

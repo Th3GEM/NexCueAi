@@ -24,6 +24,9 @@ model PasswordResetToken {
 model InterviewSession {
   id          Int      @id @default(autoincrement())
   transcript  String
+  summary     String
   suggestion  String
+  insights    String
+  actionItems String
   createdAt   DateTime @default(now())
 }

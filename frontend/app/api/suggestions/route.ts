@@ -12,43 +12,80 @@ export async function POST(request: Request) {
     const completion =
       await openai.chat.completions.create({
         model: "gpt-4o-mini",
+
         messages: [
           {
             role: "system",
             content: `
 You are NexCue AI.
 
-Your job is to help users during
-interviews, meetings, sales calls,
-and professional conversations.
+Analyze conversation transcripts and return JSON only.
 
-Provide concise, actionable guidance.
+Format:
 
-Do not be overly verbose.
+{
+  "suggestion": "...",
+  "insights": "...",
+  "actionItems": "..."
+}
+
+suggestion:
+Provide the best guidance for responding.
+
+insights:
+Explain what the other participant is trying to learn or achieve.
+
+actionItems:
+Provide practical next steps for the user.
 `,
           },
           {
             role: "user",
-            content: body.transcript,
+            content:
+              body.transcript,
           },
         ],
+
+        response_format: {
+          type: "json_object",
+        },
       });
+
+    const content =
+      completion.choices[0].message.content || "{}";
+
+    const result =
+      JSON.parse(content);
 
     return NextResponse.json({
       suggestion:
-        completion.choices[0].message.content,
-    });
-  } catch (error) {
-    console.error(error);
+        result.suggestion ||
+        "No suggestion generated.",
 
-    return NextResponse.json(
-      {
-        suggestion:
-          "Unable to generate suggestion.",
-      },
-      {
-        status: 500,
-      }
+      insights:
+        result.insights ||
+        "No insights generated.",
+
+      actionItems:
+        result.actionItems ||
+        "No action items generated.",
+    });
+  } catch (error: any) {
+    console.error(
+      "OPENAI ERROR:",
+      error
     );
+
+    return NextResponse.json({
+      suggestion:
+        error?.message ||
+        "Unable to generate suggestion.",
+
+      insights:
+        "AI service unavailable.",
+
+      actionItems:
+        "Try again later.",
+    });
   }
 }

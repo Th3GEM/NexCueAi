@@ -9,7 +9,10 @@ export async function POST(request: Request) {
       await prisma.interviewSession.create({
         data: {
           transcript: body.transcript,
+          summary: body.summary,
           suggestion: body.suggestion,
+          insights: body.insights,
+          actionItems: body.actionItems,
         },
       });
 
